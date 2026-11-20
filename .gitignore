@@ -18,6 +18,8 @@ out/
 
 # Wrangler / Cloudflare local state
 .wrangler/
+# Local wrangler config (copy of wrangler.example.toml)
+wrangler.toml
 .mf/
 
 # Local databases (local D1 / SQLite dumps)
