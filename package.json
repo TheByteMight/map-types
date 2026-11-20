@@ -1,57 +1,75 @@
 {
-  "name": "map-types",
-  "version": "0.1.0",
-  "description": "",
-  "type": "module",
-  "files": [
-    "dist",
-    "migrations"
-  ],
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./db": {
-      "types": "./dist/db/schema.d.ts",
-      "import": "./dist/db/schema.js"
-    },
-    "./geojson": {
-      "types": "./dist/spatial/types.d.ts",
-      "import": "./dist/spatial/types.js"
-    },
-    "./ai": {
-      "types": "./dist/ai/types.d.ts",
-      "import": "./dist/ai/types.js"
-    }
-  },
-  "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc --noEmit",
-    "format": "biome format --write .",
-    "format:check": "biome format .",
-    "lint": "biome lint .",
-    "check": "biome check --write .",
-    "check:ci": "biome ci .",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "packageManager": "pnpm@10.33.0",
-  "dependencies": {
-    "drizzle-orm": "^0.45.4",
-    "drizzle-zod": "^0.8.3",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@types/geojson": "^7946.0.16",
-    "@types/node": "^26.6.6",
-    "drizzle-kit": "^0.31.11",
-    "typescript": "^7.0.2",
-    "wrangler": "^4.165.0"
-  }
+	"name": "@the-byte-might/map-types",
+	"version": "0.1.1",
+	"description": "",
+	"type": "module",
+	"publishConfig": {
+		"access": "public"
+	},
+	"files": [
+		"dist",
+		"migrations"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./db": {
+			"types": "./dist/db/schema.d.ts",
+			"import": "./dist/db/schema.js"
+		},
+		"./geojson": {
+			"types": "./dist/spatial/types.d.ts",
+			"import": "./dist/spatial/types.js"
+		},
+		"./ai": {
+			"types": "./dist/ai/types.d.ts",
+			"import": "./dist/ai/types.js"
+		}
+	},
+	"scripts": {
+		"build": "tsc",
+		"typecheck": "tsc --noEmit",
+		"format": "biome format --write .",
+		"format:check": "biome format .",
+		"lint": "biome lint .",
+		"check": "biome check --write .",
+		"check:ci": "biome ci .",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate:local": "wrangler d1 migrations apply DB --local",
+		"db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+		"prepare": "husky"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "MIT",
+	"packageManager": "pnpm@10.33.0",
+	"dependencies": {
+		"@types/geojson": "^7946.0.16"
+	},
+	"peerDependencies": {
+		"drizzle-orm": "^0.45.4",
+		"drizzle-zod": "^0.8.3",
+		"zod": "^4.6.7"
+	},
+	"peerDependenciesMeta": {
+		"drizzle-orm": {
+			"optional": true
+		},
+		"drizzle-zod": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.8",
+		"@types/node": "^26.6.6",
+		"drizzle-kit": "^0.31.11",
+		"drizzle-orm": "^0.45.4",
+		"drizzle-zod": "^0.8.3",
+		"husky": "^9.1.7",
+		"typescript": "^7.0.2",
+		"wrangler": "^4.165.0",
+		"zod": "^4.6.7"
+	}
 }

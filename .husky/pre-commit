@@ -1,0 +1,58 @@
+#!/usr/bin/env sh
+#
+# Pre-commit hook.
+#
+# Steps:
+#   1. Lint and format-check staged files (Biome).
+#   2. Typecheck the project.
+#   3. If a DB schema file is staged without accompanying migrations,
+#      ask whether to generate and stage them.
+#
+# Bypass in exceptional cases with: git commit --no-verify
+
+set -u
+
+SCHEMA_PATTERN='^src/.*/schema\.ts$'
+MIGRATIONS_PATTERN='^migrations/'
+
+log()  { printf '[pre-commit] %s\n' "$*"; }
+fail() { printf '[pre-commit] ERROR: %s\n' "$*" >&2; exit 1; }
+
+# 1. Lint / format
+log "Running Biome on staged files..."
+pnpm exec biome check --staged --no-errors-on-unmatched \
+  || fail "Biome reported issues. Run 'pnpm check', then re-stage the changes."
+
+# 2. Typecheck
+log "Running typecheck..."
+pnpm typecheck || fail "Typecheck failed."
+
+# 3. Schema / migrations consistency
+STAGED=$(git diff --cached --name-only)
+SCHEMA_CHANGED=$(printf '%s\n' "$STAGED" | grep -E "$SCHEMA_PATTERN" || true)
+MIGRATIONS_STAGED=$(printf '%s\n' "$STAGED" | grep -E "$MIGRATIONS_PATTERN" || true)
+
+if [ -n "$SCHEMA_CHANGED" ] && [ -z "$MIGRATIONS_STAGED" ]; then
+  log "Schema changes detected without staged migrations:"
+  printf '  - %s\n' $SCHEMA_CHANGED
+
+  if [ ! -r /dev/tty ]; then
+    fail "No TTY available for a prompt. Run 'pnpm db:generate' and stage migrations/, or commit with --no-verify to skip."
+  fi
+
+  printf '[pre-commit] Generate migrations and add them to this commit? [y/N] ' >/dev/tty
+  read -r ANSWER </dev/tty
+
+  case "$ANSWER" in
+    [yY]|[yY][eE][sS])
+      pnpm db:generate || fail "Migration generation failed."
+      git add migrations/
+      log "Migrations generated and staged. Review the generated SQL."
+      ;;
+    *)
+      log "Skipping migration generation for this commit."
+      ;;
+  esac
+fi
+
+log "OK"
