@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { entityIdSchema } from "../shared/types";
+import { ulidSchema } from "../schemas/primitives.ts";
 
 export const chatRoleSchema = z.enum(["user", "assistant", "system"]);
 export type ChatRole = z.infer<typeof chatRoleSchema>;
@@ -11,7 +11,7 @@ export const chatMessageSchema = z.object({
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 
 export const chatRequestSchema = z.object({
-	institutionId: entityIdSchema,
+	institutionId: ulidSchema,
 	message: z.string().min(1).max(500),
 	history: z.array(chatMessageSchema).max(6).default([]),
 });
@@ -27,7 +27,7 @@ export type UiActionType = z.infer<typeof uiActionTypeSchema>;
 
 export const uiActionTagSchema = z.object({
 	type: uiActionTypeSchema,
-	target: entityIdSchema,
+	target: ulidSchema,
 	label: z.string().min(1).max(100),
 });
 export type UiActionTag = z.infer<typeof uiActionTagSchema>;

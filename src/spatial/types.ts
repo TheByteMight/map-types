@@ -7,7 +7,7 @@ import type {
 	Position,
 } from "geojson";
 import { z } from "zod";
-import { entityIdSchema } from "../shared/types";
+import { ulidSchema } from "../schemas/primitives.ts";
 
 export const geoCoordinatesSchema = z.object({
 	lat: z.number().min(-90).max(90),
@@ -22,7 +22,7 @@ export const positionSchema: z.ZodType<Position> = z.tuple([
 
 export const roomFeaturePropertiesSchema = z.object({
 	kind: z.literal("room"),
-	roomId: entityIdSchema,
+	roomId: ulidSchema,
 	floorLevel: z.number().int(),
 	height: z.number().positive().optional(),
 	label: z.string().max(80).optional(),
@@ -41,7 +41,7 @@ export const openingFeaturePropertiesSchema = z.object({
 	kind: z.literal("opening"),
 	openingType: z.enum(["door", "entrance", "stairs", "elevator"]),
 	floorLevel: z.number().int(),
-	roomId: entityIdSchema.optional(),
+	roomId: ulidSchema.optional(),
 });
 export type OpeningFeatureProperties = z.infer<
 	typeof openingFeaturePropertiesSchema
@@ -68,7 +68,7 @@ export const navNodePropertiesSchema = z.object({
 	nodeId: z.string().min(1).max(64),
 	nodeKind: navNodeKindSchema,
 	floorLevel: z.number().int(),
-	roomId: entityIdSchema.optional(),
+	roomId: ulidSchema.optional(),
 	neighbors: z.array(navEdgeSchema),
 });
 export type NavNodeProperties = z.infer<typeof navNodePropertiesSchema>;
@@ -132,7 +132,7 @@ export const mapFeatureSchema = z.union([
 
 export const buildingMapGeoJSONSchema = z.object({
 	type: z.literal("FeatureCollection"),
-	buildingId: entityIdSchema,
+	buildingId: ulidSchema,
 	floorLevel: z.number().int().optional(),
 	features: z.array(mapFeatureSchema),
 });
@@ -145,7 +145,7 @@ export const routeSegmentSchema = z.object({
 export type RouteSegment = z.infer<typeof routeSegmentSchema>;
 
 export const routePathSchema = z.object({
-	buildingId: entityIdSchema,
+	buildingId: ulidSchema,
 	fromNodeId: z.string().min(1).max(64),
 	toNodeId: z.string().min(1).max(64),
 	totalDistance: z.number().nonnegative(),
