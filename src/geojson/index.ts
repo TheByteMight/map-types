@@ -7,7 +7,7 @@ import type {
 	Position,
 } from "geojson";
 import { z } from "zod";
-import { ulidSchema } from "../schemas/primitives.ts";
+import { typeKeySchema, ulidSchema } from "../schemas/primitives.ts";
 
 export const geoCoordinatesSchema = z.object({
 	lat: z.number().min(-90).max(90),
@@ -20,14 +20,19 @@ export const positionSchema: z.ZodType<Position> = z.tuple([
 	z.number(),
 ]);
 
-export const roomFeaturePropertiesSchema = z.object({
-	kind: z.literal("room"),
-	roomId: ulidSchema,
+/** Polygon of a `spaces` row; `featureId` links it to `spaces.feature_id`. */
+export const spaceFeaturePropertiesSchema = z.object({
+	kind: z.literal("space"),
+	featureId: z.string().min(1).max(128),
+	spaceId: ulidSchema.optional(),
+	spaceType: typeKeySchema.optional(),
 	floorLevel: z.number().int(),
 	height: z.number().positive().optional(),
 	label: z.string().max(80).optional(),
 });
-export type RoomFeatureProperties = z.infer<typeof roomFeaturePropertiesSchema>;
+export type SpaceFeatureProperties = z.infer<
+	typeof spaceFeaturePropertiesSchema
+>;
 
 export const wallFeaturePropertiesSchema = z.object({
 	kind: z.literal("wall"),
@@ -41,7 +46,7 @@ export const openingFeaturePropertiesSchema = z.object({
 	kind: z.literal("opening"),
 	openingType: z.enum(["door", "entrance", "stairs", "elevator"]),
 	floorLevel: z.number().int(),
-	roomId: ulidSchema.optional(),
+	spaceId: ulidSchema.optional(),
 });
 export type OpeningFeatureProperties = z.infer<
 	typeof openingFeaturePropertiesSchema
@@ -49,7 +54,7 @@ export type OpeningFeatureProperties = z.infer<
 
 export const navNodeKindSchema = z.enum([
 	"corridor",
-	"room_entry",
+	"space_entry",
 	"stairs",
 	"elevator",
 	"entrance",
@@ -68,30 +73,30 @@ export const navNodePropertiesSchema = z.object({
 	nodeId: z.string().min(1).max(64),
 	nodeKind: navNodeKindSchema,
 	floorLevel: z.number().int(),
-	roomId: ulidSchema.optional(),
+	spaceId: ulidSchema.optional(),
 	neighbors: z.array(navEdgeSchema),
 });
 export type NavNodeProperties = z.infer<typeof navNodePropertiesSchema>;
 
-export type RoomFeature = Feature<Polygon, RoomFeatureProperties>;
+export type SpaceFeature = Feature<Polygon, SpaceFeatureProperties>;
 export type WallFeature = Feature<LineString, WallFeatureProperties>;
 export type OpeningFeature = Feature<LineString, OpeningFeatureProperties>;
 export type NavNodeFeature = Feature<Point, NavNodeProperties>;
 
 export type MapFeature =
-	| RoomFeature
+	| SpaceFeature
 	| WallFeature
 	| OpeningFeature
 	| NavNodeFeature;
 
-export type BuildingMapGeoJSON = FeatureCollection<
+export type LocationMapGeoJSON = FeatureCollection<
 	Polygon | LineString | Point,
-	| RoomFeatureProperties
+	| SpaceFeatureProperties
 	| WallFeatureProperties
 	| OpeningFeatureProperties
 	| NavNodeProperties
 > & {
-	buildingId: string;
+	locationId: string;
 	floorLevel?: number;
 };
 
@@ -102,7 +107,7 @@ export const mapFeatureSchema = z.union([
 			type: z.literal("Polygon"),
 			coordinates: z.array(z.array(positionSchema).min(4)).min(1),
 		}),
-		properties: roomFeaturePropertiesSchema,
+		properties: spaceFeaturePropertiesSchema,
 	}),
 	z.object({
 		type: z.literal("Feature"),
@@ -130,9 +135,9 @@ export const mapFeatureSchema = z.union([
 	}),
 ]);
 
-export const buildingMapGeoJSONSchema = z.object({
+export const locationMapGeoJSONSchema = z.object({
 	type: z.literal("FeatureCollection"),
-	buildingId: ulidSchema,
+	locationId: ulidSchema,
 	floorLevel: z.number().int().optional(),
 	features: z.array(mapFeatureSchema),
 });
@@ -145,7 +150,7 @@ export const routeSegmentSchema = z.object({
 export type RouteSegment = z.infer<typeof routeSegmentSchema>;
 
 export const routePathSchema = z.object({
-	buildingId: ulidSchema,
+	locationId: ulidSchema,
 	fromNodeId: z.string().min(1).max(64),
 	toNodeId: z.string().min(1).max(64),
 	totalDistance: z.number().nonnegative(),

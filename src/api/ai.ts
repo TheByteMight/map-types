@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ulidSchema } from "../schemas/primitives.ts";
+import { localeSchema, ulidSchema } from "../schemas/primitives.ts";
 
 export const chatRoleSchema = z.enum(["user", "assistant", "system"]);
 export type ChatRole = z.infer<typeof chatRoleSchema>;
@@ -11,22 +11,28 @@ export const chatMessageSchema = z.object({
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 
 export const chatRequestSchema = z.object({
-	institutionId: ulidSchema,
+	venueId: ulidSchema,
+	locale: localeSchema.optional(),
 	message: z.string().min(1).max(500),
 	history: z.array(chatMessageSchema).max(6).default([]),
 });
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
 
-export const uiActionTypeSchema = z.enum([
-	"route",
-	"open_room",
-	"open_teacher",
-	"open_group",
-]);
+export const uiActionTypeSchema = z.enum(["route", "open"]);
 export type UiActionType = z.infer<typeof uiActionTypeSchema>;
+
+export const uiActionTargetTypeSchema = z.enum([
+	"location",
+	"space",
+	"person",
+	"program",
+	"schedule_event",
+]);
+export type UiActionTargetType = z.infer<typeof uiActionTargetTypeSchema>;
 
 export const uiActionTagSchema = z.object({
 	type: uiActionTypeSchema,
+	targetType: uiActionTargetTypeSchema,
 	target: ulidSchema,
 	label: z.string().min(1).max(100),
 });
@@ -41,10 +47,10 @@ export const chatStreamChunkSchema = z.discriminatedUnion("kind", [
 export type ChatStreamChunk = z.infer<typeof chatStreamChunkSchema>;
 
 export const aiToolNameSchema = z.enum([
-	"get_group_schedule",
-	"get_teacher_location",
-	"get_room_info",
-	"search_rooms",
+	"get_audience_schedule",
+	"get_person_location",
+	"get_space_info",
+	"search_spaces",
 ]);
 export type AiToolName = z.infer<typeof aiToolNameSchema>;
 

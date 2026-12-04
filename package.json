@@ -28,12 +28,12 @@
 			"import": "./dist/presets/index.js"
 		},
 		"./geojson": {
-			"types": "./dist/spatial/types.d.ts",
-			"import": "./dist/spatial/types.js"
+			"types": "./dist/geojson/index.d.ts",
+			"import": "./dist/geojson/index.js"
 		},
 		"./ai": {
-			"types": "./dist/ai/types.d.ts",
-			"import": "./dist/ai/types.js"
+			"types": "./dist/api/ai.d.ts",
+			"import": "./dist/api/ai.js"
 		},
 		"./types": {
 			"types": "./dist/types.d.ts",

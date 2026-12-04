@@ -43,3 +43,40 @@ export type FaqItem = typeof db.faqItems.$inferSelect;
 export type NewFaqItem = typeof db.faqItems.$inferInsert;
 export type EntityTranslation = typeof db.entityTranslations.$inferSelect;
 export type NewEntityTranslation = typeof db.entityTranslations.$inferInsert;
+
+export interface VenueWithLocations extends Venue {
+	locations: Location[];
+}
+
+export interface LocationWithFloors extends Location {
+	floors: Floor[];
+}
+
+export interface SpaceDetails extends Space {
+	people: Array<Person & { role: string }>;
+	tags: Tag[];
+}
+
+export interface ScheduleEventDetails extends ScheduleEvent {
+	topic: Topic | null;
+	space: Space;
+	timeSlot: TimeSlot | null;
+	people: Array<Person & { role: string }>;
+	audiences: Audience[];
+}
+
+export interface PersonLocationStatus {
+	personId: string;
+	isBusy: boolean;
+	currentSpaceId: string | null;
+	currentSpaceCode: string | null;
+	currentEventId: string | null;
+	until: string | null;
+}
+
+/** Minimal projection used by workers to prune orphaned R2 objects. */
+export interface MediaCleanupCandidate {
+	id: string;
+	r2Key: string;
+	deletedAt: string | null;
+}
