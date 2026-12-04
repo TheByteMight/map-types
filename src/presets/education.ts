@@ -1,0 +1,48 @@
+import type { DomainPreset } from "./types.ts";
+
+export const educationPreset = {
+	id: "education",
+	spaceTypes: [
+		"classroom",
+		"lecture_hall",
+		"lab",
+		"office",
+		"restroom",
+		"library",
+		"cafeteria",
+		"shelter",
+		"other",
+	],
+	eventTypes: [
+		"lecture",
+		"practice",
+		"lab",
+		"seminar",
+		"exam",
+		"consultation",
+		"other",
+	],
+	personTypes: ["teacher", "head", "staff"],
+	personRoles: ["primary", "assistant", "head", "assigned"],
+	programTypes: ["semester", "session", "general"],
+	terminology: {
+		venue: "terms.education.venue",
+		location: "terms.education.location",
+		space: "terms.education.space",
+		person: "terms.education.person",
+		topic: "terms.education.topic",
+		audience: "terms.education.audience",
+		program: "terms.education.program",
+		scheduleEvent: "terms.education.scheduleEvent",
+	},
+	aiHints: {
+		venue: "university",
+		location: "building",
+		space: "classroom",
+		person: "teacher",
+		topic: "subject",
+		audience: "student group",
+		program: "semester",
+		scheduleEvent: "class",
+	},
+} as const satisfies DomainPreset;
