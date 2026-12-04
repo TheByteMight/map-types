@@ -1,271 +1,86 @@
 # @the-byte-might/map-types
 
-Shared domain models, Drizzle ORM database schemas, runtime Zod validators, GeoJSON spatial definitions, and AI streaming protocols for the Campus Map ecosystem.
+Single source of truth for the universal 2D/3D space and event navigator: Drizzle ORM schema for Cloudflare D1 (SQLite), SQL migrations, Zod validators, TypeScript types, GeoJSON and AI contracts.
+Shared by `map-web`, `map-sync-worker` and `map-ai-worker`. Declarative code only: no queries, HTTP clients or routing logic. Pure ESM, runs in browsers, Cloudflare Pages and Workers.
 
----
+## Entrypoints
 
-## 📌 Why This Package Exists
+| Import                      | Contents                                                                          | Peer deps                           |
+| --------------------------- | --------------------------------------------------------------------------------- | ----------------------------------- |
+| `@the-byte-might/map-types` | Zod primitives, enums, JSON sub-schemas, GeoJSON and AI/API contracts             | `zod`                               |
+| `.../db`                    | Drizzle tables and `relations`                                                    | `drizzle-orm`                       |
+| `.../validation`            | `select`/`insert`/`update` Zod schemas per table (`drizzle-zod`) with refinements | `drizzle-orm`, `drizzle-zod`, `zod` |
+| `.../types`                 | `Venue`, `NewVenue`, ... inferred row types and composite DTOs (type-only)        | `drizzle-orm` (types)               |
+| `.../presets`               | `education`, `event`, `generic` domain presets                                    | none                                |
+| `.../geojson`               | Space/wall/opening/nav-node features, location map, route path                    | `zod`                               |
+| `.../ai`                    | Chat protocol, UI actions, tool schemas                                           | `zod`                               |
 
-The Campus Map platform consists of multiple decoupled applications and microservices:
+## Model
 
-- **`map-web`**: SvelteKit 5 web frontend with interactive Leaflet & Three.js 3D indoor maps.
-- **`map-sync-worker`**: Cloudflare Worker responsible for ingesting, transforming, and synchronizing university schedule data.
-- **`map-ai-worker`**: Cloudflare Worker running an LLM-powered campus concierge and navigation assistant.
-- **Cloudflare D1 Database**: Relational SQLite database running at the edge.
+Four layers on top of one white-label core:
 
-Without a centralized contract repository, database models, API responses, GeoJSON structures, and AI protocol types would need to be re-declared across each service. This creates severe maintenance bottlenecks, version divergence, and runtime validation bugs.
+1. **Geometry:** `venues` → `locations` → `floors` → `spaces`. Outdoor areas are a `location` with `location_type = 'outdoor'` and a level-0 floor.
+2. **Program/time:** `programs` (venue-wide, or one location via nullable `location_id`) → `schedule_events`. Events use a recurring grid (`time_slot_id` + `day_of_week` + `week_parity`) or an exact interval (`starts_at` / `ends_at`).
+3. **People and classification:** `people`, `topics`, `audiences`, `tags`, `media_assets`, `faq_items`, plus junctions `space_people`, `topic_people`, `schedule_event_people`, `schedule_event_audiences`, `entity_tags`, `entity_media`.
+4. **Localization:** base locale (`venues.default_locale`) lives in table columns; other locales live in `entity_translations` (`fields_json`, PK `entity_type + entity_id + locale`).
 
-**`@the-byte-might/map-types`** serves as the **Single Source of Truth (SSoT)** published to npm:
+20 tables total. All ids are 26-char ULIDs, rows are soft-deleted (`is_deleted`), sync-imported tables carry `external_id` / `sync_session_id`, and every JSON column is guarded by `json_valid`.
 
-1. **End-to-End Type Safety**: Ensures full synchronization from Cloudflare D1 tables all the way to browser UI components.
-2. **Dual-Layer Validation**: Provides compile-time TypeScript types alongside runtime Zod schemas for ingress API validation and database insertion constraints.
-3. **Modular Subpath Exports**: Frontend clients can import clean GeoJSON interfaces or pure types without bundling database engines (`drizzle-orm`) into client-side bundles.
+| Table             | Education               | Event                    |
+| ----------------- | ----------------------- | ------------------------ |
+| `venues`          | University              | Conference / festival    |
+| `locations`       | Campus building         | Pavilion / park          |
+| `spaces`          | Classroom, lab, shelter | Stage, booth, food court |
+| `programs`        | Semester                | Event program            |
+| `people`          | Teacher                 | Speaker, exhibitor       |
+| `topics`          | Subject                 | Track                    |
+| `audiences`       | Student group           | Ticket type              |
+| `schedule_events` | Class, exam             | Talk, workshop           |
 
----
+Domain-specific values (`space_type`, `event_type`, `person_type`, `program_type`, junction `role`) are open-ended snake_case keys; recommended values live in presets, not in SQL.
 
-## 📦 Modular Entrypoints
+## Zod layers
 
-This package provides granular entrypoints configured via package `exports`:
+- `src/schemas/`: primitives (`ulidSchema`, `slugSchema`, `isoDateTimeSchema`, `hhmmTimeSchema`, `urlSchema`, `localeSchema`, `hexColorSchema`), enums, `openingHoursSchema` (`locations.opening_hours_json`), `venueConfigSchema` (`venues.config_json`), `translationFieldsSchema` (discriminated by `entityType`), metadata schemas (`educationAudienceMetadataSchema`, `eventPersonMetadataSchema`, ...).
+- `src/db/schema/`: tables typed with `.$type<...>()` for JSON columns.
+- `src/validation/`: `drizzle-zod` schemas. Refinements: `locations` (lat/lng set together), `schedule_events` (recurring or exact mode, `startsAt < endsAt`, `title` or `topicId`), `programs` (period order), `entity_translations` (`fieldsJson` matches `entityType`). Update schemas validate only the field groups a patch touches.
 
-```json
-{
-	"@the-byte-might/map-types": "All shared types, DTOs, and runtime Zod schemas",
-	"@the-byte-might/map-types/db": "Drizzle ORM table schemas for D1 database migrations and queries",
-	"@the-byte-might/map-types/geojson": "Spatial models, GeoJSON schemas, navigation graphs, and routing paths",
-	"@the-byte-might/map-types/ai": "Chat protocols, SSE stream chunks, function calling tools, and UI action triggers"
-}
+## Presets
+
+```ts
+import { domainPresets } from "@the-byte-might/map-types/presets";
+
+domainPresets.event.spaceTypes; // ["stage", "booth", ...]
+domainPresets.education.aiHints; // { space: "classroom", person: "teacher", ... }
+domainPresets.event.terminology; // i18n keys for map-web
 ```
 
----
+## Usage
 
-## 🏛️ Subdomains & Domain Model Architecture
+```ts
+import { spaces } from "@the-byte-might/map-types/db";
+import { insertSpaceSchema } from "@the-byte-might/map-types/validation";
+import type { NewSpace } from "@the-byte-might/map-types/types";
 
-The package is partitioned into focused, self-contained subdomains:
-
-```
-src/
-├── shared/         # Universal primitives (ULID, audit timestamps, API envelopes)
-├── institution/    # Physical campus hierarchy, staff, tags, and FAQs
-├── spatial/        # Indoor maps, GeoJSON feature layers, and routing graphs
-├── schedule/       # Academic schedules, time slots, and live teacher tracking
-├── media/          # Cloudflare R2 asset metadata and polymorphic attachments
-├── ai/             # LLM assistant streaming, tools, and UI action dispatchers
-└── db/             # Aggregated schema export for Drizzle migrations
+const values: NewSpace = insertSpaceSchema.parse(input);
+await db.insert(spaces).values(values);
 ```
 
----
+Frontend bundles should import only the root, `/geojson`, `/ai`, `/presets` or `/types` so `drizzle-orm` is not bundled.
 
-### 1. 🏛️ Institution Subdomain (`src/institution/`)
-
-Models the physical and organizational structure of an educational institution.
-
-- **Database Schemas (`schema.ts`)**:
-  - `institutions`: Core university profile (slug, name, website).
-  - `buildings`: Campus buildings with geographic lat/lng coordinates and GeoJSON map keys.
-  - `floors`: Building levels (`levelNumber`, display names, floor map keys).
-  - `rooms`: Specific locations (`code`, `name`, capacity, accessibility flag, and `roomType`).
-  - `teachers`: Faculty directory (`fullName`, `academicTitle`, `department`, `avatarMediaId`).
-  - `roomTeachers`: Assignment link table between rooms and teachers with roles (`head`, `assigned`, `assistant`).
-  - `tags` & `entityTags`: Polymorphic tagging system for buildings, rooms, teachers, and subjects.
-  - `faqItems`: Categorized campus FAQ entries with ordering.
-- **TypeScript Types & DTOs (`types.ts`)**:
-  - Select & Insert models: `Institution`, `NewInstitution`, `Building`, `Room`, `Teacher`, etc.
-  - Composite joined types:
-    - `InstitutionWithBuildings`: Institution with nested building arrays.
-    - `BuildingWithFloors`: Building with level listings.
-    - `RoomDetails`: Detailed room view including assigned teachers and attached tags.
-- **Runtime Zod Schemas**:
-  - `insertInstitutionSchema`, `insertBuildingSchema`, `insertRoomSchema`, `insertTeacherSchema`.
-  - Enums: `roomTypeSchema` (`classroom`, `lecture_hall`, `lab`, `office`, `library`, `cafeteria`, `shelter`, etc.).
-
----
-
-### 2. 🗺️ Spatial & Indoor Navigation Subdomain (`src/spatial/`, `./geojson`)
-
-Defines the spatial geometry and topological network models required to render indoor multi-floor maps and compute pathfinding routes.
-
-- **GeoJSON Feature Types**:
-  - `RoomFeature`: GeoJSON `Polygon` with properties (`roomId`, `floorLevel`, `height`, `label`).
-  - `WallFeature`: GeoJSON `LineString` representing structural walls (`thickness`, `height`).
-  - `OpeningFeature`: GeoJSON `LineString` for doors, main entrances, elevators, and stairs.
-  - `NavNodeFeature`: GeoJSON `Point` representing a wayfinding node with neighbor edges.
-  - `BuildingMapGeoJSON`: Standard `FeatureCollection` for a full building or specific floor plan.
-- **Navigation Graph & Routing**:
-  - `NavEdge`: Directional edge with weights and wheelchair accessibility (`isAccessible`).
-  - `NavNodeProperties`: Graph node data with connected neighbor edge lists.
-  - `RouteSegment`: Floor-specific navigation segment containing sequential waypoint coordinates.
-  - `RoutePath`: Full multi-floor routing path (`fromNodeId`, `toNodeId`, `totalDistance`, `segments`).
-- **Runtime Zod Validation**:
-  - `buildingMapGeoJSONSchema`: Validates GeoJSON payloads before rendering in WebGL/Leaflet.
-  - `routePathSchema`: Validates computed navigation routes.
-
----
-
-### 3. 📅 Schedule & Real-Time Availability Subdomain (`src/schedule/`)
-
-Manages academic scheduling, recurring timetable events, and dynamic teacher location lookups.
-
-- **Database Schemas (`schema.ts`)**:
-  - `studentGroups`: Academic cohorts (faculty, specialty, course year).
-  - `subjects`: Course catalogue (`code`, `name`, `shortName`).
-  - `subjectTeachers`: Links courses with primary and assistant educators.
-  - `timeSlots`: Scheduled period blocks (`startTime`, `endTime`, ordered by slot number).
-  - `scheduleEvents`: Calendar lessons with recurrence rules (`dayOfWeek`, `weekParity`: `odd` | `even` | `all`, `lessonType`).
-  - `scheduleEventTeachers` & `scheduleEventGroups`: Join tables binding events to educators and student cohorts.
-- **TypeScript Types & DTOs (`types.ts`)**:
-  - `ScheduleEventDetails`: Enriched event model containing full `Subject`, `Room`, `TimeSlot`, `teachers[]`, and `groups[]`.
-  - `TeacherLocationStatus`: **Real-time computed status** indicating whether a teacher is currently lecturing, their current room, event ID, and when the session concludes.
-- **Runtime Zod Schemas**:
-  - `dayOfWeekSchema`, `weekParitySchema`, `lessonTypeSchema`, `timeStringSchema` (`HH:MM`), `isoDateSchema` (`YYYY-MM-DD`).
-
----
-
-### 4. 🖼️ Media & Asset Storage Subdomain (`src/media/`)
-
-Integrates Cloudflare R2 object storage with relational entity records.
-
-- **Database Schemas (`schema.ts`)**:
-  - `mediaAssets`: File storage metadata (`r2Key`, MIME type, byte size, alt text, and `kind`).
-  - `entityMedia`: Polymorphic link table binding assets to institutions, buildings, floors, rooms, or teachers.
-- **TypeScript Types & DTOs (`types.ts`)**:
-  - `MediaKind`: `'photo' | 'panorama_360' | 'avatar' | 'geojson' | 'document'`.
-  - `MediaEntityType`: Target entity classification.
-  - `MediaCleanupCandidate`: Minimal projection DTO (`id`, `r2Key`, `deletedAt`) used by background pruning workers to delete orphaned files from Cloudflare R2.
-
----
-
-### 5. 🤖 AI Assistant Subdomain (`src/ai/`, `./ai`)
-
-Governs the communication protocol between the web client and the LLM concierge worker.
-
-- **Streaming Protocols (`ChatStreamChunk`)**:
-  Discriminated union for Server-Sent Events (SSE):
-  - `{ kind: 'text', delta: string }`: Incremental response token.
-  - `{ kind: 'action', action: UiActionTag }`: Dispatches interactive UI triggers to the client.
-  - `{ kind: 'done' }`: Completion marker.
-  - `{ kind: 'error', message: string }`: Stream error notification.
-- **Client UI Actions (`UiActionTag`)**:
-  Commands the frontend to perform camera or route navigation:
-  - Types: `'route' | 'open_room' | 'open_teacher' | 'open_group'`.
-- **LLM Tool Calling**:
-  - `aiToolNameSchema`: Available function names (`get_group_schedule`, `get_teacher_location`, `get_room_info`, `search_rooms`).
-  - `aiToolCallSchema` & `aiToolResultSchema`: Structured JSON payloads for model function calls.
-
----
-
-### 6. 🧩 Shared Foundation (`src/shared/`)
-
-- **Identifiers**: `entityIdSchema` enforces Crockford 26-character ULID strings (`/^[0-9A-HJKMNP-TV-Z]{26}$/`).
-- **Database Mixins**:
-  - `auditColumns`: `createdAt`, `updatedAt` with default SQL timestamps.
-  - `softDeleteColumns`: `isDeleted` (boolean), `deletedAt` (nullable string).
-  - `syncColumns`: `externalId`, `syncSessionId` for external integration tracking.
-- **HTTP Envelopes**:
-  - `ApiResponse<T>`: Standard `{ ok: true, data: T } | { ok: false, error: ApiError }` contract.
-
----
-
-## 🚀 Installation & Usage
-
-Install the package using your preferred package manager:
+## Development
 
 ```bash
-pnpm add @the-byte-might/map-types
-# or
-npm install @the-byte-might/map-types
-```
-
-### Dependency Architecture (`peerDependencies`)
-
-To keep frontend bundles light and prevent ORM version conflicts:
-
-- **`@types/geojson`** is in `dependencies`: automatically available in all consuming projects without separate installation.
-- **`drizzle-orm`**, **`drizzle-zod`**, and **`zod`** are in `peerDependencies` (with Drizzle marked optional):
-  - **Frontend (`map-web`)**: Uses `import type { ... }` from the root or imports from `./geojson`. `drizzle-orm` is not loaded or bundled.
-  - **Backend Workers (`map-sync-worker`, `map-ai-worker`)**: Install their own `drizzle-orm` / `drizzle-zod` to execute queries and validate database inserts.
-
----
-
-### Code Examples
-
-#### 1. Consuming Types in Frontend (`map-web`)
-
-```typescript
-// Pure compile-time type import (zero runtime JS footprint)
-import type {
-	BuildingWithFloors,
-	RoomDetails,
-} from "@the-byte-might/map-types";
-
-// Runtime spatial GeoJSON schemas from subpath
-import {
-	buildingMapGeoJSONSchema,
-	type BuildingMapGeoJSON,
-	type RoutePath,
-} from "@the-byte-might/map-types/geojson";
-
-function parseMap(data: unknown): BuildingMapGeoJSON {
-	return buildingMapGeoJSONSchema.parse(data);
-}
-```
-
-#### 2. Consuming Streaming AI Protocols (`map-web` & `map-ai-worker`)
-
-```typescript
-import {
-	chatStreamChunkSchema,
-	type ChatStreamChunk,
-	type UiActionTag,
-} from "@the-byte-might/map-types/ai";
-
-function handleChunk(rawJson: unknown) {
-	const chunk: ChatStreamChunk = chatStreamChunkSchema.parse(rawJson);
-	if (chunk.kind === "action") {
-		executeClientAction(chunk.action);
-	}
-}
-```
-
-#### 3. Database Operations & Ingress Validation (`map-sync-worker`)
-
-```typescript
-import { db } from "./db";
-import { rooms } from "@the-byte-might/map-types/db";
-import { insertRoomSchema, type NewRoom } from "@the-byte-might/map-types";
-
-export async function createRoom(input: unknown) {
-	// Validate incoming payload at runtime
-	const validatedData: NewRoom = insertRoomSchema.parse(input);
-
-	// Insert into Cloudflare D1
-	await db.insert(rooms).values(validatedData);
-}
-```
-
----
-
-## 🛠️ Development & Tooling
-
-```bash
-# Typecheck TypeScript definitions
-pnpm typecheck
-
-# Build declaration and JS bundles into dist/
-pnpm build
-
-# Lint and format code with Biome
-pnpm lint
-pnpm format
-
-# Generate SQL migrations via Drizzle Kit
-pnpm db:generate
-
-# Apply local Cloudflare D1 migrations
+pnpm typecheck      # tsc --noEmit (src + tests)
+pnpm build          # emit dist/ (ESM + d.ts)
+pnpm check:ci       # Biome
+pnpm test           # node:test, includes in-memory SQLite migration tests (Node 22.13+)
+pnpm db:generate    # drizzle-kit generate
 pnpm db:migrate:local
 ```
 
----
+The project is pre-production: the schema is kept as a single baseline migration (`migrations/0000_init.sql`), regenerated with `drizzle-kit` when the schema changes.
 
-## 📄 License
+## License
 
 MIT
