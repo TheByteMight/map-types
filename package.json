@@ -16,8 +16,16 @@
 			"import": "./dist/index.js"
 		},
 		"./db": {
-			"types": "./dist/db/schema.d.ts",
-			"import": "./dist/db/schema.js"
+			"types": "./dist/db/index.d.ts",
+			"import": "./dist/db/index.js"
+		},
+		"./validation": {
+			"types": "./dist/validation/index.d.ts",
+			"import": "./dist/validation/index.js"
+		},
+		"./presets": {
+			"types": "./dist/presets/index.d.ts",
+			"import": "./dist/presets/index.js"
 		},
 		"./geojson": {
 			"types": "./dist/spatial/types.d.ts",
@@ -26,6 +34,10 @@
 		"./ai": {
 			"types": "./dist/ai/types.d.ts",
 			"import": "./dist/ai/types.js"
+		},
+		"./types": {
+			"types": "./dist/types.d.ts",
+			"import": "./dist/types.js"
 		}
 	},
 	"scripts": {
