@@ -3,19 +3,57 @@
 Single source of truth for the universal 2D/3D space and event navigator: Drizzle ORM schema for Cloudflare D1 (SQLite), SQL migrations, Zod validators, TypeScript types, GeoJSON and AI contracts.
 Shared by `map-web`, `map-sync-worker` and `map-ai-worker`. Declarative code only: no queries, HTTP clients or routing logic. Pure ESM, runs in browsers, Cloudflare Pages and Workers.
 
+## Architecture (Domain-First)
+
+The codebase is organized by vertical domain slices with an acyclic dependency graph (`shared` → `venues` → `spatial` → `content` → `directory` → `schedule`; `i18n` and `ai` depend only on lower layers):
+
+```text
+src/
+├── shared/             # Primitives, enums, API envelopes, Drizzle column helpers, validation helpers
+├── presets/            # education, event, generic domain presets (depends only on shared)
+├── domains/
+│   ├── venues/         # venues table, venueConfigSchema, validators, types
+│   ├── spatial/        # locations, floors, spaces, openingHoursSchema, GeoJSON, validators, types
+│   ├── content/        # tags, entity_tags, media_assets, entity_media, faq_items
+│   ├── directory/      # people, topics, audiences, space_people, topic_people, domain metadata
+│   ├── schedule/       # programs, time_slots, schedule_events, junctions, session metadata
+│   ├── i18n/           # entity_translations, discriminated translationFieldsSchema
+│   └── ai/             # Chat SSE protocol, UI action tags, LLM tool schemas
+├── db/                 # Composed schema barrel (20 tables) and cross-domain Drizzle relations
+├── index.ts            # Root entrypoint (Zod contracts, GeoJSON, AI, shared primitives; drizzle-free)
+├── validation.ts       # Aggregated drizzle-zod schemas across all domains
+└── types.ts            # Aggregated type-only exports (row types and composite DTOs)
+```
+
 ## Entrypoints
+
+### Layer Entrypoints
 
 | Import                      | Contents                                                                          | Peer deps                           |
 | --------------------------- | --------------------------------------------------------------------------------- | ----------------------------------- |
 | `@the-byte-might/map-types` | Zod primitives, enums, JSON sub-schemas, GeoJSON and AI/API contracts             | `zod`                               |
-| `.../db`                    | Drizzle tables and `relations`                                                    | `drizzle-orm`                       |
+| `.../db`                    | Drizzle tables (20) and cross-domain `relations`                                  | `drizzle-orm`                       |
 | `.../validation`            | `select`/`insert`/`update` Zod schemas per table (`drizzle-zod`) with refinements | `drizzle-orm`, `drizzle-zod`, `zod` |
 | `.../types`                 | `Venue`, `NewVenue`, ... inferred row types and composite DTOs (type-only)        | `drizzle-orm` (types)               |
 | `.../presets`               | `education`, `event`, `generic` domain presets                                    | none                                |
 | `.../geojson`               | Space/wall/opening/nav-node features, location map, route path                    | `zod`                               |
 | `.../ai`                    | Chat protocol, UI actions, tool schemas                                           | `zod`                               |
+| `.../shared`                | Primitives, enums, API envelopes, generic metadata, validation helpers            | `zod`                               |
 
-## Model
+### Domain Entrypoints
+
+| Import          | Contents                                                                | Peer deps                           |
+| --------------- | ----------------------------------------------------------------------- | ----------------------------------- |
+| `.../venues`    | `venues` table, `venueConfigSchema`, validators, types                  | `drizzle-orm`, `drizzle-zod`, `zod` |
+| `.../spatial`   | `locations`, `floors`, `spaces`, `openingHoursSchema`, GeoJSON, types   | `drizzle-orm`, `drizzle-zod`, `zod` |
+| `.../content`   | `tags`, `entity_tags`, `media_assets`, `entity_media`, `faq_items`      | `drizzle-orm`, `drizzle-zod`, `zod` |
+| `.../directory` | `people`, `topics`, `audiences`, `space_people`, `topic_people`, DTOs   | `drizzle-orm`, `drizzle-zod`, `zod` |
+| `.../schedule`  | `programs`, `time_slots`, `schedule_events`, junctions, timestamp rules | `drizzle-orm`, `drizzle-zod`, `zod` |
+| `.../i18n`      | `entity_translations`, `translationFieldsSchema`, validators, types     | `drizzle-orm`, `drizzle-zod`, `zod` |
+
+Frontend bundles (`map-web`) should import only the root, `/geojson`, `/ai`, `/presets`, `/shared`, or `/types` so `drizzle-orm` is never bundled.
+
+## Data Model
 
 Four layers on top of one white-label core:
 
@@ -39,41 +77,54 @@ Four layers on top of one white-label core:
 
 Domain-specific values (`space_type`, `event_type`, `person_type`, `program_type`, junction `role`) are open-ended snake_case keys; recommended values live in presets, not in SQL.
 
-## Zod layers
+## Validation Rules
 
-- `src/schemas/`: primitives (`ulidSchema`, `slugSchema`, `isoDateTimeSchema`, `hhmmTimeSchema`, `urlSchema`, `localeSchema`, `hexColorSchema`), enums, `openingHoursSchema` (`locations.opening_hours_json`), `venueConfigSchema` (`venues.config_json`), `translationFieldsSchema` (discriminated by `entityType`), metadata schemas (`educationAudienceMetadataSchema`, `eventPersonMetadataSchema`, ...).
-- `src/db/schema/`: tables typed with `.$type<...>()` for JSON columns.
-- `src/validation/`: `drizzle-zod` schemas. Refinements: `locations` (lat/lng set together), `schedule_events` (recurring or exact mode, `startsAt < endsAt`, `title` or `topicId`), `programs` (period order), `entity_translations` (`fieldsJson` matches `entityType`). Update schemas validate only the field groups a patch touches.
+Each domain defines `select`/`insert`/`update` schemas via `drizzle-zod` with cross-field `.superRefine()` invariants:
 
-## Presets
-
-```ts
-import { domainPresets } from "@the-byte-might/map-types/presets";
-
-domainPresets.event.spaceTypes; // ["stage", "booth", ...]
-domainPresets.education.aiHints; // { space: "classroom", person: "teacher", ... }
-domainPresets.event.terminology; // i18n keys for map-web
-```
+- **`spatial`**: `locations` require `lat` and `lng` to be set together (or both `null`).
+- **`schedule`**: `schedule_events` require recurring (`timeSlotId` + `dayOfWeek`) or exact (`startsAt` < `endsAt`) mode and either `title` or `topicId`; both `programs` and `schedule_events` compare parsed epoch timestamps (`Date.parse`). Normalize persisted timestamps to UTC (`Z`) so SQLite's lexicographical `CHECK` and `ORDER BY` agree with chronological order.
+- **`i18n`**: `entity_translations` validates `fieldsJson` via a `z.discriminatedUnion` keyed by `entityType`.
+- Update schemas validate only the field groups touched by a patch.
 
 ## Usage
 
-```ts
-import { spaces } from "@the-byte-might/map-types/db";
-import { insertSpaceSchema } from "@the-byte-might/map-types/validation";
-import type { NewSpace } from "@the-byte-might/map-types/types";
+### Importing by Domain (Workers / Backend)
 
-const values: NewSpace = insertSpaceSchema.parse(input);
-await db.insert(spaces).values(values);
+```ts
+import {
+	insertSpaceSchema,
+	spaces,
+	type NewSpace,
+} from "@the-byte-might/map-types/spatial";
+import {
+	insertScheduleEventSchema,
+	scheduleEvents,
+} from "@the-byte-might/map-types/schedule";
+
+const space: NewSpace = insertSpaceSchema.parse(spaceInput);
+await db.insert(spaces).values(space);
+
+const event = insertScheduleEventSchema.parse(eventInput);
+await db.insert(scheduleEvents).values(event);
 ```
 
-Frontend bundles should import only the root, `/geojson`, `/ai`, `/presets` or `/types` so `drizzle-orm` is not bundled.
+### Importing in Frontend Bundles (Drizzle-Free)
+
+```ts
+import { locationMapGeoJSONSchema } from "@the-byte-might/map-types/geojson";
+import { domainPresets } from "@the-byte-might/map-types/presets";
+import type { LocationWithFloors } from "@the-byte-might/map-types/types";
+
+const map = locationMapGeoJSONSchema.parse(rawGeoJson);
+const spaceTypes = domainPresets.event.spaceTypes;
+```
 
 ## Development
 
 ```bash
 pnpm typecheck      # tsc --noEmit (src + tests)
-pnpm build          # emit dist/ (ESM + d.ts)
-pnpm check:ci       # Biome
+pnpm build          # clean emit into dist/ (ESM + d.ts)
+pnpm check:ci       # Biome lint & format check
 pnpm test           # node:test, includes in-memory SQLite migration tests (Node 22.13+)
 pnpm db:generate    # drizzle-kit generate
 pnpm db:migrate:local
