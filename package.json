@@ -29,8 +29,9 @@
 		}
 	},
 	"scripts": {
-		"build": "tsc",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
+		"test": "node --test tests/",
 		"format": "biome format --write .",
 		"format:check": "biome format .",
 		"lint": "biome lint .",
