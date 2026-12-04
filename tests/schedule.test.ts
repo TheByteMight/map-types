@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+	insertProgramSchema,
 	insertScheduleEventSchema,
+	updateProgramSchema,
 	updateScheduleEventSchema,
-} from "../src/validation/index.ts";
+} from "../src/domains/schedule/index.ts";
 import {
 	EVENT_ID,
 	SLOT_ID,
@@ -144,6 +146,80 @@ describe("updateScheduleEventSchema", () => {
 		assert.equal(
 			updateScheduleEventSchema.safeParse({ title: null, topicId: null })
 				.success,
+			false,
+		);
+	});
+});
+
+describe("timestamp ordering with timezone offsets", () => {
+	it("accepts schedule events where startsAt < endsAt across offsets", () => {
+		// 12:00+03:00 is 09:00Z, which is before 10:00Z
+		const result = insertScheduleEventSchema.safeParse({
+			...base,
+			startsAt: "2026-09-01T12:00:00+03:00",
+			endsAt: "2026-09-01T10:00:00Z",
+			title: "Offset talk",
+		});
+		assert.equal(result.success, true);
+	});
+
+	it("rejects schedule events where startsAt >= endsAt across offsets", () => {
+		// 11:00+02:00 is 09:00Z, which is before 10:00Z
+		const result = insertScheduleEventSchema.safeParse({
+			...base,
+			startsAt: "2026-09-01T10:00:00Z",
+			endsAt: "2026-09-01T11:00:00+02:00",
+			title: "Reversed offset talk",
+		});
+		assert.equal(result.success, false);
+	});
+
+	it("rejects invalid calendar dates that match ISO regex", () => {
+		const result = insertScheduleEventSchema.safeParse({
+			...base,
+			startsAt: "2026-13-01T10:00:00Z",
+			endsAt: "2026-13-01T11:00:00Z",
+			title: "Invalid month",
+		});
+		assert.equal(result.success, false);
+	});
+
+	it("validates program period using parsed timestamps", () => {
+		const programBase = {
+			id: ulid("P"),
+			venueId: VENUE_ID,
+			slug: "fall-2026",
+			name: "Fall 2026",
+		};
+		assert.equal(
+			insertProgramSchema.safeParse({
+				...programBase,
+				startsAt: "2026-09-01",
+				endsAt: "2026-09-01",
+			}).success,
+			true,
+		);
+		assert.equal(
+			insertProgramSchema.safeParse({
+				...programBase,
+				startsAt: "2026-09-01T12:00:00+03:00",
+				endsAt: "2026-09-01T09:00:00Z",
+			}).success,
+			true,
+		);
+		assert.equal(
+			insertProgramSchema.safeParse({
+				...programBase,
+				startsAt: "2026-09-01T10:00:00Z",
+				endsAt: "2026-09-01T11:00:00+02:00",
+			}).success,
+			false,
+		);
+		assert.equal(
+			updateProgramSchema.safeParse({
+				startsAt: "2026-12-31",
+				endsAt: "2026-09-01",
+			}).success,
 			false,
 		);
 	});

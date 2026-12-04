@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { domainPresets } from "../src/presets/index.ts";
-import { domainPresetIds } from "../src/schemas/index.ts";
+import { domainPresetIds } from "../src/shared/index.ts";
 
 describe("domain presets", () => {
 	it("defines a preset for every domain id", () => {

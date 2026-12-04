@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+	insertEntityTranslationSchema,
+	translationFieldsSchema,
+} from "../src/domains/i18n/index.ts";
+import {
 	type TranslationEntityType,
 	translationEntityTypes,
-	translationFieldsSchema,
-} from "../src/schemas/index.ts";
-import { insertEntityTranslationSchema } from "../src/validation/index.ts";
+} from "../src/shared/index.ts";
 import { SPACE_ID, VENUE_ID } from "./fixtures.ts";
 
 const validFields: Record<TranslationEntityType, Record<string, string>> = {

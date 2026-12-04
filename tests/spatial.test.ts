@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import {
 	insertLocationSchema,
 	updateLocationSchema,
-} from "../src/validation/index.ts";
+} from "../src/domains/spatial/index.ts";
 import { LOCATION_ID, VENUE_ID } from "./fixtures.ts";
 
 const base = {
