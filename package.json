@@ -20,24 +20,52 @@
 			"import": "./dist/db/index.js"
 		},
 		"./validation": {
-			"types": "./dist/validation/index.d.ts",
-			"import": "./dist/validation/index.js"
+			"types": "./dist/validation.d.ts",
+			"import": "./dist/validation.js"
 		},
 		"./presets": {
 			"types": "./dist/presets/index.d.ts",
 			"import": "./dist/presets/index.js"
 		},
-		"./geojson": {
-			"types": "./dist/geojson/index.d.ts",
-			"import": "./dist/geojson/index.js"
-		},
-		"./ai": {
-			"types": "./dist/api/ai.d.ts",
-			"import": "./dist/api/ai.js"
-		},
 		"./types": {
 			"types": "./dist/types.d.ts",
 			"import": "./dist/types.js"
+		},
+		"./geojson": {
+			"types": "./dist/domains/spatial/geojson.d.ts",
+			"import": "./dist/domains/spatial/geojson.js"
+		},
+		"./ai": {
+			"types": "./dist/domains/ai/index.d.ts",
+			"import": "./dist/domains/ai/index.js"
+		},
+		"./shared": {
+			"types": "./dist/shared/index.d.ts",
+			"import": "./dist/shared/index.js"
+		},
+		"./venues": {
+			"types": "./dist/domains/venues/index.d.ts",
+			"import": "./dist/domains/venues/index.js"
+		},
+		"./spatial": {
+			"types": "./dist/domains/spatial/index.d.ts",
+			"import": "./dist/domains/spatial/index.js"
+		},
+		"./directory": {
+			"types": "./dist/domains/directory/index.d.ts",
+			"import": "./dist/domains/directory/index.js"
+		},
+		"./schedule": {
+			"types": "./dist/domains/schedule/index.d.ts",
+			"import": "./dist/domains/schedule/index.js"
+		},
+		"./content": {
+			"types": "./dist/domains/content/index.d.ts",
+			"import": "./dist/domains/content/index.js"
+		},
+		"./i18n": {
+			"types": "./dist/domains/i18n/index.d.ts",
+			"import": "./dist/domains/i18n/index.js"
 		}
 	},
 	"scripts": {

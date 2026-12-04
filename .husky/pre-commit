@@ -12,7 +12,7 @@
 
 set -u
 
-SCHEMA_PATTERN='^src/.*/schema\.ts$'
+SCHEMA_PATTERN='^(src/domains/.*/schema\.ts|src/db/schema\.ts|src/shared/db-columns\.ts)$'
 MIGRATIONS_PATTERN='^migrations/'
 
 log()  { printf '[pre-commit] %s\n' "$*"; }

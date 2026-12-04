@@ -1,1 +1,2 @@
-export * from "./schema/index.ts";
+export * from "./relations.ts";
+export * from "./schema.ts";

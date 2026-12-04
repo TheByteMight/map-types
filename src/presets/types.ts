@@ -1,4 +1,4 @@
-import type { DomainPresetId } from "../schemas/enums.ts";
+import type { DomainPresetId } from "../shared/enums.ts";
 
 /** i18n keys (for `map-web`) of entity display names. */
 export interface PresetTerminology {
