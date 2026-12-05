@@ -15,9 +15,11 @@ import {
 
 const migrationsDir = fileURLToPath(new URL("../migrations/", import.meta.url));
 
-const migrationFiles = readdirSync(migrationsDir).filter((file) =>
-	file.endsWith(".sql"),
-);
+const migrationFiles = readdirSync(migrationsDir)
+	.filter((file) => file.endsWith(".sql"))
+	.sort();
+
+const stripSqlComments = (sql: string): string => sql.replace(/--[^\n]*/g, "");
 
 const createDb = (): DatabaseSync => {
 	const db = new DatabaseSync(":memory:");
@@ -62,10 +64,33 @@ const tableNames = (db: DatabaseSync): string[] =>
 		.all()
 		.map((row) => String(row.name));
 
-describe("0000 migration", () => {
-	it("is the only migration", () => {
-		assert.equal(migrationFiles.length, 1);
-		assert.match(migrationFiles[0] ?? "", /^0000_/);
+describe("subdomain migrations", () => {
+	it("defines the six ordered subdomain migrations", () => {
+		assert.deepEqual(migrationFiles, [
+			"0000_venues.sql",
+			"0001_spatial.sql",
+			"0002_content.sql",
+			"0003_directory.sql",
+			"0004_schedule.sql",
+			"0005_i18n.sql",
+		]);
+	});
+
+	it("documents every table with SQL comments", () => {
+		for (const file of migrationFiles) {
+			const sql = readFileSync(`${migrationsDir}${file}`, "utf8");
+			const createdTables = [...sql.matchAll(/CREATE TABLE `(\w+)`/g)].map(
+				(match) => match[1],
+			);
+			assert.ok(createdTables.length > 0, `${file} creates at least one table`);
+			for (const table of createdTables) {
+				assert.match(
+					sql,
+					new RegExp(`^-- Table: ${table}$`, "m"),
+					`${file} documents table ${table}`,
+				);
+			}
+		}
 	});
 
 	it("creates exactly the expected tables", () => {
@@ -94,13 +119,22 @@ describe("0000 migration", () => {
 		]);
 	});
 
-	it("contains no legacy names or business enums in SQL", () => {
-		const sql = readFileSync(`${migrationsDir}${migrationFiles[0]}`, "utf8");
-		assert.doesNotMatch(
-			sql,
-			/institutions|buildings|rooms|teachers|subjects|student_groups|lesson_type|academic_title|course_year/,
-		);
-		assert.doesNotMatch(sql, /space_type" IN|event_type" IN|"kind" IN/);
+	it("contains no legacy names or business enums in SQL DDL", () => {
+		for (const file of migrationFiles) {
+			const ddl = stripSqlComments(
+				readFileSync(`${migrationsDir}${file}`, "utf8"),
+			);
+			assert.doesNotMatch(
+				ddl,
+				/institutions|buildings|rooms|teachers|subjects|student_groups|lesson_type|academic_title|course_year/,
+				`${file} contains no legacy identifiers`,
+			);
+			assert.doesNotMatch(
+				ddl,
+				/space_type" IN|event_type" IN|"kind" IN/,
+				`${file} contains no rigid business enums`,
+			);
+		}
 	});
 
 	it("applies column defaults to venues", () => {

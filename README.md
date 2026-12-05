@@ -130,7 +130,7 @@ pnpm db:generate    # drizzle-kit generate
 pnpm db:migrate:local
 ```
 
-The project is pre-production: the schema is kept as a single baseline migration (`migrations/0000_init.sql`), regenerated with `drizzle-kit` when the schema changes.
+Migrations are split by subdomain in foreign-key dependency order (`migrations/0000_venues.sql` through `migrations/0005_i18n.sql`) with SQL comment documentation for each table and its business columns.
 
 ## License
 
