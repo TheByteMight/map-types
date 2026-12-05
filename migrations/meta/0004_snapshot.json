@@ -1,0 +1,3310 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "3b81f390-c698-4b9c-91ce-a8dcac8c705e",
+  "prevId": "788bd479-d16c-408a-b643-e4447e2d75fc",
+  "tables": {
+    "venues": {
+      "name": "venues",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "short_name": {
+          "name": "short_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "website": {
+          "name": "website",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "domain_preset": {
+          "name": "domain_preset",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'generic'"
+        },
+        "default_locale": {
+          "name": "default_locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'uk'"
+        },
+        "timezone": {
+          "name": "timezone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'Europe/Kyiv'"
+        },
+        "action_url": {
+          "name": "action_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action_label": {
+          "name": "action_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "config_json": {
+          "name": "config_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "venues_slug_active_idx": {
+          "name": "venues_slug_active_idx",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true,
+          "where": "\"venues\".\"is_deleted\" = 0"
+        },
+        "venues_external_id_idx": {
+          "name": "venues_external_id_idx",
+          "columns": [
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"venues\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "venues_id_len": {
+          "name": "venues_id_len",
+          "value": "length(\"venues\".\"id\") = 26"
+        },
+        "venues_slug_len": {
+          "name": "venues_slug_len",
+          "value": "length(\"venues\".\"slug\") BETWEEN 1 AND 80"
+        },
+        "venues_name_len": {
+          "name": "venues_name_len",
+          "value": "length(\"venues\".\"name\") BETWEEN 1 AND 200"
+        },
+        "venues_short_name_len": {
+          "name": "venues_short_name_len",
+          "value": "\"venues\".\"short_name\" IS NULL OR length(\"venues\".\"short_name\") <= 40"
+        },
+        "venues_desc_len": {
+          "name": "venues_desc_len",
+          "value": "\"venues\".\"description\" IS NULL OR length(\"venues\".\"description\") <= 2000"
+        },
+        "venues_website_len": {
+          "name": "venues_website_len",
+          "value": "\"venues\".\"website\" IS NULL OR length(\"venues\".\"website\") <= 255"
+        },
+        "venues_domain_preset_len": {
+          "name": "venues_domain_preset_len",
+          "value": "length(\"venues\".\"domain_preset\") BETWEEN 1 AND 32"
+        },
+        "venues_default_locale_len": {
+          "name": "venues_default_locale_len",
+          "value": "length(\"venues\".\"default_locale\") BETWEEN 2 AND 16"
+        },
+        "venues_timezone_len": {
+          "name": "venues_timezone_len",
+          "value": "length(\"venues\".\"timezone\") BETWEEN 1 AND 64"
+        },
+        "venues_action_url_len": {
+          "name": "venues_action_url_len",
+          "value": "\"venues\".\"action_url\" IS NULL OR length(\"venues\".\"action_url\") <= 512"
+        },
+        "venues_action_label_len": {
+          "name": "venues_action_label_len",
+          "value": "\"venues\".\"action_label\" IS NULL OR length(\"venues\".\"action_label\") <= 80"
+        },
+        "venues_config_json_valid": {
+          "name": "venues_config_json_valid",
+          "value": "\"venues\".\"config_json\" IS NULL OR json_valid(\"venues\".\"config_json\")"
+        },
+        "venues_metadata_valid": {
+          "name": "venues_metadata_valid",
+          "value": "\"venues\".\"metadata\" IS NULL OR json_valid(\"venues\".\"metadata\")"
+        }
+      }
+    },
+    "floors": {
+      "name": "floors",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "level_number": {
+          "name": "level_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "map_geojson_key": {
+          "name": "map_geojson_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "floors_location_level_active_idx": {
+          "name": "floors_location_level_active_idx",
+          "columns": [
+            "location_id",
+            "level_number"
+          ],
+          "isUnique": true,
+          "where": "\"floors\".\"is_deleted\" = 0"
+        },
+        "floors_location_external_idx": {
+          "name": "floors_location_external_idx",
+          "columns": [
+            "location_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"floors\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "floors_location_id_locations_id_fk": {
+          "name": "floors_location_id_locations_id_fk",
+          "tableFrom": "floors",
+          "tableTo": "locations",
+          "columnsFrom": [
+            "location_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "floors_id_len": {
+          "name": "floors_id_len",
+          "value": "length(\"floors\".\"id\") = 26"
+        },
+        "floors_level_range": {
+          "name": "floors_level_range",
+          "value": "\"floors\".\"level_number\" BETWEEN -20 AND 200"
+        },
+        "floors_name_len": {
+          "name": "floors_name_len",
+          "value": "length(\"floors\".\"name\") BETWEEN 1 AND 80"
+        },
+        "floors_geojson_key_len": {
+          "name": "floors_geojson_key_len",
+          "value": "\"floors\".\"map_geojson_key\" IS NULL OR length(\"floors\".\"map_geojson_key\") <= 255"
+        },
+        "floors_metadata_valid": {
+          "name": "floors_metadata_valid",
+          "value": "\"floors\".\"metadata\" IS NULL OR json_valid(\"floors\".\"metadata\")"
+        }
+      }
+    },
+    "locations": {
+      "name": "locations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "lat": {
+          "name": "lat",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "lng": {
+          "name": "lng",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "location_type": {
+          "name": "location_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'indoor'"
+        },
+        "map_geojson_key": {
+          "name": "map_geojson_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "opening_hours_json": {
+          "name": "opening_hours_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action_url": {
+          "name": "action_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action_label": {
+          "name": "action_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "locations_venue_slug_active_idx": {
+          "name": "locations_venue_slug_active_idx",
+          "columns": [
+            "venue_id",
+            "slug"
+          ],
+          "isUnique": true,
+          "where": "\"locations\".\"is_deleted\" = 0"
+        },
+        "locations_venue_idx": {
+          "name": "locations_venue_idx",
+          "columns": [
+            "venue_id"
+          ],
+          "isUnique": false
+        },
+        "locations_venue_external_idx": {
+          "name": "locations_venue_external_idx",
+          "columns": [
+            "venue_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"locations\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "locations_venue_id_venues_id_fk": {
+          "name": "locations_venue_id_venues_id_fk",
+          "tableFrom": "locations",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "locations_id_len": {
+          "name": "locations_id_len",
+          "value": "length(\"locations\".\"id\") = 26"
+        },
+        "locations_slug_len": {
+          "name": "locations_slug_len",
+          "value": "length(\"locations\".\"slug\") BETWEEN 1 AND 80"
+        },
+        "locations_name_len": {
+          "name": "locations_name_len",
+          "value": "length(\"locations\".\"name\") BETWEEN 1 AND 150"
+        },
+        "locations_address_len": {
+          "name": "locations_address_len",
+          "value": "\"locations\".\"address\" IS NULL OR length(\"locations\".\"address\") <= 255"
+        },
+        "locations_desc_len": {
+          "name": "locations_desc_len",
+          "value": "\"locations\".\"description\" IS NULL OR length(\"locations\".\"description\") <= 4000"
+        },
+        "locations_lat_range": {
+          "name": "locations_lat_range",
+          "value": "\"locations\".\"lat\" IS NULL OR \"locations\".\"lat\" BETWEEN -90 AND 90"
+        },
+        "locations_lng_range": {
+          "name": "locations_lng_range",
+          "value": "\"locations\".\"lng\" IS NULL OR \"locations\".\"lng\" BETWEEN -180 AND 180"
+        },
+        "locations_coords_pair": {
+          "name": "locations_coords_pair",
+          "value": "(\"locations\".\"lat\" IS NULL) = (\"locations\".\"lng\" IS NULL)"
+        },
+        "locations_type_len": {
+          "name": "locations_type_len",
+          "value": "length(\"locations\".\"location_type\") BETWEEN 1 AND 32"
+        },
+        "locations_geojson_key_len": {
+          "name": "locations_geojson_key_len",
+          "value": "\"locations\".\"map_geojson_key\" IS NULL OR length(\"locations\".\"map_geojson_key\") <= 255"
+        },
+        "locations_opening_hours_valid": {
+          "name": "locations_opening_hours_valid",
+          "value": "\"locations\".\"opening_hours_json\" IS NULL OR json_valid(\"locations\".\"opening_hours_json\")"
+        },
+        "locations_action_url_len": {
+          "name": "locations_action_url_len",
+          "value": "\"locations\".\"action_url\" IS NULL OR length(\"locations\".\"action_url\") <= 512"
+        },
+        "locations_action_label_len": {
+          "name": "locations_action_label_len",
+          "value": "\"locations\".\"action_label\" IS NULL OR length(\"locations\".\"action_label\") <= 80"
+        },
+        "locations_metadata_valid": {
+          "name": "locations_metadata_valid",
+          "value": "\"locations\".\"metadata\" IS NULL OR json_valid(\"locations\".\"metadata\")"
+        }
+      }
+    },
+    "spaces": {
+      "name": "spaces",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "floor_id": {
+          "name": "floor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "space_type": {
+          "name": "space_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "feature_id": {
+          "name": "feature_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "capacity": {
+          "name": "capacity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_accessible": {
+          "name": "is_accessible",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "is_bookable": {
+          "name": "is_bookable",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "action_url": {
+          "name": "action_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action_label": {
+          "name": "action_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "spaces_location_code_active_idx": {
+          "name": "spaces_location_code_active_idx",
+          "columns": [
+            "location_id",
+            "code"
+          ],
+          "isUnique": true,
+          "where": "\"spaces\".\"is_deleted\" = 0"
+        },
+        "spaces_floor_idx": {
+          "name": "spaces_floor_idx",
+          "columns": [
+            "floor_id"
+          ],
+          "isUnique": false
+        },
+        "spaces_floor_feature_idx": {
+          "name": "spaces_floor_feature_idx",
+          "columns": [
+            "floor_id",
+            "feature_id"
+          ],
+          "isUnique": false,
+          "where": "\"spaces\".\"feature_id\" IS NOT NULL"
+        },
+        "spaces_location_external_idx": {
+          "name": "spaces_location_external_idx",
+          "columns": [
+            "location_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"spaces\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "spaces_location_id_locations_id_fk": {
+          "name": "spaces_location_id_locations_id_fk",
+          "tableFrom": "spaces",
+          "tableTo": "locations",
+          "columnsFrom": [
+            "location_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "spaces_floor_id_floors_id_fk": {
+          "name": "spaces_floor_id_floors_id_fk",
+          "tableFrom": "spaces",
+          "tableTo": "floors",
+          "columnsFrom": [
+            "floor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "spaces_id_len": {
+          "name": "spaces_id_len",
+          "value": "length(\"spaces\".\"id\") = 26"
+        },
+        "spaces_code_len": {
+          "name": "spaces_code_len",
+          "value": "length(\"spaces\".\"code\") BETWEEN 1 AND 32"
+        },
+        "spaces_name_len": {
+          "name": "spaces_name_len",
+          "value": "length(\"spaces\".\"name\") BETWEEN 1 AND 150"
+        },
+        "spaces_type_len": {
+          "name": "spaces_type_len",
+          "value": "length(\"spaces\".\"space_type\") BETWEEN 1 AND 64"
+        },
+        "spaces_feature_id_len": {
+          "name": "spaces_feature_id_len",
+          "value": "\"spaces\".\"feature_id\" IS NULL OR length(\"spaces\".\"feature_id\") <= 128"
+        },
+        "spaces_capacity_range": {
+          "name": "spaces_capacity_range",
+          "value": "\"spaces\".\"capacity\" IS NULL OR \"spaces\".\"capacity\" BETWEEN 0 AND 50000"
+        },
+        "spaces_desc_len": {
+          "name": "spaces_desc_len",
+          "value": "\"spaces\".\"description\" IS NULL OR length(\"spaces\".\"description\") <= 2000"
+        },
+        "spaces_action_url_len": {
+          "name": "spaces_action_url_len",
+          "value": "\"spaces\".\"action_url\" IS NULL OR length(\"spaces\".\"action_url\") <= 512"
+        },
+        "spaces_action_label_len": {
+          "name": "spaces_action_label_len",
+          "value": "\"spaces\".\"action_label\" IS NULL OR length(\"spaces\".\"action_label\") <= 80"
+        },
+        "spaces_metadata_valid": {
+          "name": "spaces_metadata_valid",
+          "value": "\"spaces\".\"metadata\" IS NULL OR json_valid(\"spaces\".\"metadata\")"
+        }
+      }
+    },
+    "entity_media": {
+      "name": "entity_media",
+      "columns": {
+        "media_id": {
+          "name": "media_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entity_type": {
+          "name": "entity_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "entity_media_target_idx": {
+          "name": "entity_media_target_idx",
+          "columns": [
+            "entity_type",
+            "entity_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "entity_media_media_id_media_assets_id_fk": {
+          "name": "entity_media_media_id_media_assets_id_fk",
+          "tableFrom": "entity_media",
+          "tableTo": "media_assets",
+          "columnsFrom": [
+            "media_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "entity_media_media_id_entity_type_entity_id_pk": {
+          "columns": [
+            "media_id",
+            "entity_type",
+            "entity_id"
+          ],
+          "name": "entity_media_media_id_entity_type_entity_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "entity_media_type_enum": {
+          "name": "entity_media_type_enum",
+          "value": "\"entity_media\".\"entity_type\" IN ('venue', 'location', 'floor', 'space', 'person', 'topic', 'program', 'schedule_event')"
+        },
+        "entity_media_entity_id_len": {
+          "name": "entity_media_entity_id_len",
+          "value": "length(\"entity_media\".\"entity_id\") = 26"
+        }
+      }
+    },
+    "entity_tags": {
+      "name": "entity_tags",
+      "columns": {
+        "tag_id": {
+          "name": "tag_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entity_type": {
+          "name": "entity_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "entity_tags_target_idx": {
+          "name": "entity_tags_target_idx",
+          "columns": [
+            "entity_type",
+            "entity_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "entity_tags_tag_id_tags_id_fk": {
+          "name": "entity_tags_tag_id_tags_id_fk",
+          "tableFrom": "entity_tags",
+          "tableTo": "tags",
+          "columnsFrom": [
+            "tag_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "entity_tags_tag_id_entity_type_entity_id_pk": {
+          "columns": [
+            "tag_id",
+            "entity_type",
+            "entity_id"
+          ],
+          "name": "entity_tags_tag_id_entity_type_entity_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "entity_tags_type_enum": {
+          "name": "entity_tags_type_enum",
+          "value": "\"entity_tags\".\"entity_type\" IN ('venue', 'location', 'floor', 'space', 'person', 'topic', 'audience', 'program', 'schedule_event')"
+        },
+        "entity_tags_entity_id_len": {
+          "name": "entity_tags_entity_id_len",
+          "value": "length(\"entity_tags\".\"entity_id\") = 26"
+        }
+      }
+    },
+    "faq_items": {
+      "name": "faq_items",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "question": {
+          "name": "question",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "answer": {
+          "name": "answer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "faq_items_venue_idx": {
+          "name": "faq_items_venue_idx",
+          "columns": [
+            "venue_id"
+          ],
+          "isUnique": false
+        },
+        "faq_items_location_idx": {
+          "name": "faq_items_location_idx",
+          "columns": [
+            "location_id"
+          ],
+          "isUnique": false,
+          "where": "\"faq_items\".\"location_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "faq_items_venue_id_venues_id_fk": {
+          "name": "faq_items_venue_id_venues_id_fk",
+          "tableFrom": "faq_items",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "faq_items_location_id_locations_id_fk": {
+          "name": "faq_items_location_id_locations_id_fk",
+          "tableFrom": "faq_items",
+          "tableTo": "locations",
+          "columnsFrom": [
+            "location_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "faq_items_id_len": {
+          "name": "faq_items_id_len",
+          "value": "length(\"faq_items\".\"id\") = 26"
+        },
+        "faq_items_question_len": {
+          "name": "faq_items_question_len",
+          "value": "length(\"faq_items\".\"question\") BETWEEN 1 AND 300"
+        },
+        "faq_items_answer_len": {
+          "name": "faq_items_answer_len",
+          "value": "length(\"faq_items\".\"answer\") BETWEEN 1 AND 4000"
+        },
+        "faq_items_category_len": {
+          "name": "faq_items_category_len",
+          "value": "\"faq_items\".\"category\" IS NULL OR length(\"faq_items\".\"category\") <= 64"
+        }
+      }
+    },
+    "media_assets": {
+      "name": "media_assets",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "r2_key": {
+          "name": "r2_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mime_type": {
+          "name": "mime_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "size_bytes": {
+          "name": "size_bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alt_text": {
+          "name": "alt_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "media_assets_r2_key_idx": {
+          "name": "media_assets_r2_key_idx",
+          "columns": [
+            "r2_key"
+          ],
+          "isUnique": true
+        },
+        "media_assets_deleted_idx": {
+          "name": "media_assets_deleted_idx",
+          "columns": [
+            "is_deleted",
+            "deleted_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "media_assets_venue_id_venues_id_fk": {
+          "name": "media_assets_venue_id_venues_id_fk",
+          "tableFrom": "media_assets",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "media_assets_id_len": {
+          "name": "media_assets_id_len",
+          "value": "length(\"media_assets\".\"id\") = 26"
+        },
+        "media_assets_r2_key_len": {
+          "name": "media_assets_r2_key_len",
+          "value": "length(\"media_assets\".\"r2_key\") BETWEEN 1 AND 512"
+        },
+        "media_assets_kind_len": {
+          "name": "media_assets_kind_len",
+          "value": "length(\"media_assets\".\"kind\") BETWEEN 1 AND 32"
+        },
+        "media_assets_mime_len": {
+          "name": "media_assets_mime_len",
+          "value": "length(\"media_assets\".\"mime_type\") BETWEEN 3 AND 128"
+        },
+        "media_assets_size_range": {
+          "name": "media_assets_size_range",
+          "value": "\"media_assets\".\"size_bytes\" >= 0"
+        },
+        "media_assets_alt_len": {
+          "name": "media_assets_alt_len",
+          "value": "\"media_assets\".\"alt_text\" IS NULL OR length(\"media_assets\".\"alt_text\") <= 300"
+        }
+      }
+    },
+    "tags": {
+      "name": "tags",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "tags_venue_slug_active_idx": {
+          "name": "tags_venue_slug_active_idx",
+          "columns": [
+            "venue_id",
+            "slug"
+          ],
+          "isUnique": true,
+          "where": "\"tags\".\"is_deleted\" = 0"
+        }
+      },
+      "foreignKeys": {
+        "tags_venue_id_venues_id_fk": {
+          "name": "tags_venue_id_venues_id_fk",
+          "tableFrom": "tags",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "tags_id_len": {
+          "name": "tags_id_len",
+          "value": "length(\"tags\".\"id\") = 26"
+        },
+        "tags_slug_len": {
+          "name": "tags_slug_len",
+          "value": "length(\"tags\".\"slug\") BETWEEN 1 AND 64"
+        },
+        "tags_label_len": {
+          "name": "tags_label_len",
+          "value": "length(\"tags\".\"label\") BETWEEN 1 AND 64"
+        },
+        "tags_color_len": {
+          "name": "tags_color_len",
+          "value": "\"tags\".\"color\" IS NULL OR length(\"tags\".\"color\") <= 16"
+        }
+      }
+    },
+    "audiences": {
+      "name": "audiences",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "audiences_venue_slug_active_idx": {
+          "name": "audiences_venue_slug_active_idx",
+          "columns": [
+            "venue_id",
+            "slug"
+          ],
+          "isUnique": true,
+          "where": "\"audiences\".\"is_deleted\" = 0"
+        },
+        "audiences_venue_idx": {
+          "name": "audiences_venue_idx",
+          "columns": [
+            "venue_id"
+          ],
+          "isUnique": false
+        },
+        "audiences_venue_external_idx": {
+          "name": "audiences_venue_external_idx",
+          "columns": [
+            "venue_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"audiences\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "audiences_venue_id_venues_id_fk": {
+          "name": "audiences_venue_id_venues_id_fk",
+          "tableFrom": "audiences",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "audiences_id_len": {
+          "name": "audiences_id_len",
+          "value": "length(\"audiences\".\"id\") = 26"
+        },
+        "audiences_slug_len": {
+          "name": "audiences_slug_len",
+          "value": "length(\"audiences\".\"slug\") BETWEEN 1 AND 64"
+        },
+        "audiences_name_len": {
+          "name": "audiences_name_len",
+          "value": "length(\"audiences\".\"name\") BETWEEN 1 AND 64"
+        },
+        "audiences_category_len": {
+          "name": "audiences_category_len",
+          "value": "\"audiences\".\"category\" IS NULL OR length(\"audiences\".\"category\") <= 150"
+        },
+        "audiences_metadata_valid": {
+          "name": "audiences_metadata_valid",
+          "value": "\"audiences\".\"metadata\" IS NULL OR json_valid(\"audiences\".\"metadata\")"
+        }
+      }
+    },
+    "people": {
+      "name": "people",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "headline": {
+          "name": "headline",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "affiliation": {
+          "name": "affiliation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "person_type": {
+          "name": "person_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'member'"
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "bio": {
+          "name": "bio",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "avatar_media_id": {
+          "name": "avatar_media_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "people_venue_slug_active_idx": {
+          "name": "people_venue_slug_active_idx",
+          "columns": [
+            "venue_id",
+            "slug"
+          ],
+          "isUnique": true,
+          "where": "\"people\".\"is_deleted\" = 0"
+        },
+        "people_venue_idx": {
+          "name": "people_venue_idx",
+          "columns": [
+            "venue_id"
+          ],
+          "isUnique": false
+        },
+        "people_venue_external_idx": {
+          "name": "people_venue_external_idx",
+          "columns": [
+            "venue_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"people\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "people_venue_id_venues_id_fk": {
+          "name": "people_venue_id_venues_id_fk",
+          "tableFrom": "people",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "people_avatar_media_id_media_assets_id_fk": {
+          "name": "people_avatar_media_id_media_assets_id_fk",
+          "tableFrom": "people",
+          "tableTo": "media_assets",
+          "columnsFrom": [
+            "avatar_media_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "people_id_len": {
+          "name": "people_id_len",
+          "value": "length(\"people\".\"id\") = 26"
+        },
+        "people_slug_len": {
+          "name": "people_slug_len",
+          "value": "length(\"people\".\"slug\") BETWEEN 1 AND 100"
+        },
+        "people_full_name_len": {
+          "name": "people_full_name_len",
+          "value": "length(\"people\".\"full_name\") BETWEEN 1 AND 150"
+        },
+        "people_headline_len": {
+          "name": "people_headline_len",
+          "value": "\"people\".\"headline\" IS NULL OR length(\"people\".\"headline\") <= 150"
+        },
+        "people_affiliation_len": {
+          "name": "people_affiliation_len",
+          "value": "\"people\".\"affiliation\" IS NULL OR length(\"people\".\"affiliation\") <= 150"
+        },
+        "people_type_len": {
+          "name": "people_type_len",
+          "value": "length(\"people\".\"person_type\") BETWEEN 1 AND 64"
+        },
+        "people_email_len": {
+          "name": "people_email_len",
+          "value": "\"people\".\"email\" IS NULL OR length(\"people\".\"email\") <= 254"
+        },
+        "people_phone_len": {
+          "name": "people_phone_len",
+          "value": "\"people\".\"phone\" IS NULL OR length(\"people\".\"phone\") <= 32"
+        },
+        "people_bio_len": {
+          "name": "people_bio_len",
+          "value": "\"people\".\"bio\" IS NULL OR length(\"people\".\"bio\") <= 2000"
+        },
+        "people_avatar_media_id_len": {
+          "name": "people_avatar_media_id_len",
+          "value": "\"people\".\"avatar_media_id\" IS NULL OR length(\"people\".\"avatar_media_id\") BETWEEN 26 AND 26"
+        },
+        "people_metadata_valid": {
+          "name": "people_metadata_valid",
+          "value": "\"people\".\"metadata\" IS NULL OR json_valid(\"people\".\"metadata\")"
+        }
+      }
+    },
+    "space_people": {
+      "name": "space_people",
+      "columns": {
+        "space_id": {
+          "name": "space_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'assigned'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "space_people_person_idx": {
+          "name": "space_people_person_idx",
+          "columns": [
+            "person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "space_people_space_id_spaces_id_fk": {
+          "name": "space_people_space_id_spaces_id_fk",
+          "tableFrom": "space_people",
+          "tableTo": "spaces",
+          "columnsFrom": [
+            "space_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "space_people_person_id_people_id_fk": {
+          "name": "space_people_person_id_people_id_fk",
+          "tableFrom": "space_people",
+          "tableTo": "people",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "space_people_space_id_person_id_pk": {
+          "columns": [
+            "space_id",
+            "person_id"
+          ],
+          "name": "space_people_space_id_person_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "space_people_role_len": {
+          "name": "space_people_role_len",
+          "value": "length(\"space_people\".\"role\") BETWEEN 1 AND 64"
+        }
+      }
+    },
+    "topic_people": {
+      "name": "topic_people",
+      "columns": {
+        "topic_id": {
+          "name": "topic_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'primary'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "topic_people_person_idx": {
+          "name": "topic_people_person_idx",
+          "columns": [
+            "person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "topic_people_topic_id_topics_id_fk": {
+          "name": "topic_people_topic_id_topics_id_fk",
+          "tableFrom": "topic_people",
+          "tableTo": "topics",
+          "columnsFrom": [
+            "topic_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "topic_people_person_id_people_id_fk": {
+          "name": "topic_people_person_id_people_id_fk",
+          "tableFrom": "topic_people",
+          "tableTo": "people",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "topic_people_topic_id_person_id_pk": {
+          "columns": [
+            "topic_id",
+            "person_id"
+          ],
+          "name": "topic_people_topic_id_person_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "topic_people_role_len": {
+          "name": "topic_people_role_len",
+          "value": "length(\"topic_people\".\"role\") BETWEEN 1 AND 64"
+        }
+      }
+    },
+    "topics": {
+      "name": "topics",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "short_name": {
+          "name": "short_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "topics_venue_idx": {
+          "name": "topics_venue_idx",
+          "columns": [
+            "venue_id"
+          ],
+          "isUnique": false
+        },
+        "topics_venue_external_idx": {
+          "name": "topics_venue_external_idx",
+          "columns": [
+            "venue_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"topics\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "topics_venue_id_venues_id_fk": {
+          "name": "topics_venue_id_venues_id_fk",
+          "tableFrom": "topics",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "topics_id_len": {
+          "name": "topics_id_len",
+          "value": "length(\"topics\".\"id\") = 26"
+        },
+        "topics_code_len": {
+          "name": "topics_code_len",
+          "value": "\"topics\".\"code\" IS NULL OR length(\"topics\".\"code\") <= 32"
+        },
+        "topics_name_len": {
+          "name": "topics_name_len",
+          "value": "length(\"topics\".\"name\") BETWEEN 1 AND 200"
+        },
+        "topics_short_name_len": {
+          "name": "topics_short_name_len",
+          "value": "\"topics\".\"short_name\" IS NULL OR length(\"topics\".\"short_name\") <= 40"
+        },
+        "topics_desc_len": {
+          "name": "topics_desc_len",
+          "value": "\"topics\".\"description\" IS NULL OR length(\"topics\".\"description\") <= 2000"
+        },
+        "topics_color_len": {
+          "name": "topics_color_len",
+          "value": "\"topics\".\"color\" IS NULL OR length(\"topics\".\"color\") <= 16"
+        },
+        "topics_metadata_valid": {
+          "name": "topics_metadata_valid",
+          "value": "\"topics\".\"metadata\" IS NULL OR json_valid(\"topics\".\"metadata\")"
+        }
+      }
+    },
+    "programs": {
+      "name": "programs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "program_type": {
+          "name": "program_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'general'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'active'"
+        },
+        "starts_at": {
+          "name": "starts_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ends_at": {
+          "name": "ends_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action_url": {
+          "name": "action_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action_label": {
+          "name": "action_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "programs_venue_slug_active_idx": {
+          "name": "programs_venue_slug_active_idx",
+          "columns": [
+            "venue_id",
+            "slug"
+          ],
+          "isUnique": true,
+          "where": "\"programs\".\"is_deleted\" = 0"
+        },
+        "programs_venue_status_idx": {
+          "name": "programs_venue_status_idx",
+          "columns": [
+            "venue_id",
+            "status"
+          ],
+          "isUnique": false
+        },
+        "programs_location_idx": {
+          "name": "programs_location_idx",
+          "columns": [
+            "location_id"
+          ],
+          "isUnique": false,
+          "where": "\"programs\".\"location_id\" IS NOT NULL"
+        },
+        "programs_venue_external_idx": {
+          "name": "programs_venue_external_idx",
+          "columns": [
+            "venue_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"programs\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "programs_venue_id_venues_id_fk": {
+          "name": "programs_venue_id_venues_id_fk",
+          "tableFrom": "programs",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "programs_location_id_locations_id_fk": {
+          "name": "programs_location_id_locations_id_fk",
+          "tableFrom": "programs",
+          "tableTo": "locations",
+          "columnsFrom": [
+            "location_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "programs_id_len": {
+          "name": "programs_id_len",
+          "value": "length(\"programs\".\"id\") = 26"
+        },
+        "programs_slug_len": {
+          "name": "programs_slug_len",
+          "value": "length(\"programs\".\"slug\") BETWEEN 1 AND 80"
+        },
+        "programs_name_len": {
+          "name": "programs_name_len",
+          "value": "length(\"programs\".\"name\") BETWEEN 1 AND 200"
+        },
+        "programs_desc_len": {
+          "name": "programs_desc_len",
+          "value": "\"programs\".\"description\" IS NULL OR length(\"programs\".\"description\") <= 4000"
+        },
+        "programs_type_len": {
+          "name": "programs_type_len",
+          "value": "length(\"programs\".\"program_type\") BETWEEN 1 AND 64"
+        },
+        "programs_status_enum": {
+          "name": "programs_status_enum",
+          "value": "\"programs\".\"status\" IN ('draft', 'active', 'archived', 'cancelled')"
+        },
+        "programs_starts_at_len": {
+          "name": "programs_starts_at_len",
+          "value": "\"programs\".\"starts_at\" IS NULL OR length(\"programs\".\"starts_at\") BETWEEN 10 AND 35"
+        },
+        "programs_ends_at_len": {
+          "name": "programs_ends_at_len",
+          "value": "\"programs\".\"ends_at\" IS NULL OR length(\"programs\".\"ends_at\") BETWEEN 10 AND 35"
+        },
+        "programs_period_order": {
+          "name": "programs_period_order",
+          "value": "\"programs\".\"starts_at\" IS NULL OR \"programs\".\"ends_at\" IS NULL OR \"programs\".\"starts_at\" <= \"programs\".\"ends_at\""
+        },
+        "programs_action_url_len": {
+          "name": "programs_action_url_len",
+          "value": "\"programs\".\"action_url\" IS NULL OR length(\"programs\".\"action_url\") <= 512"
+        },
+        "programs_action_label_len": {
+          "name": "programs_action_label_len",
+          "value": "\"programs\".\"action_label\" IS NULL OR length(\"programs\".\"action_label\") <= 80"
+        },
+        "programs_metadata_valid": {
+          "name": "programs_metadata_valid",
+          "value": "\"programs\".\"metadata\" IS NULL OR json_valid(\"programs\".\"metadata\")"
+        }
+      }
+    },
+    "schedule_event_audiences": {
+      "name": "schedule_event_audiences",
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "audience_id": {
+          "name": "audience_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "schedule_event_audiences_audience_idx": {
+          "name": "schedule_event_audiences_audience_idx",
+          "columns": [
+            "audience_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "schedule_event_audiences_event_id_schedule_events_id_fk": {
+          "name": "schedule_event_audiences_event_id_schedule_events_id_fk",
+          "tableFrom": "schedule_event_audiences",
+          "tableTo": "schedule_events",
+          "columnsFrom": [
+            "event_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "schedule_event_audiences_audience_id_audiences_id_fk": {
+          "name": "schedule_event_audiences_audience_id_audiences_id_fk",
+          "tableFrom": "schedule_event_audiences",
+          "tableTo": "audiences",
+          "columnsFrom": [
+            "audience_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "schedule_event_audiences_event_id_audience_id_pk": {
+          "columns": [
+            "event_id",
+            "audience_id"
+          ],
+          "name": "schedule_event_audiences_event_id_audience_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "schedule_event_people": {
+      "name": "schedule_event_people",
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'speaker'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "schedule_event_people_person_idx": {
+          "name": "schedule_event_people_person_idx",
+          "columns": [
+            "person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "schedule_event_people_event_id_schedule_events_id_fk": {
+          "name": "schedule_event_people_event_id_schedule_events_id_fk",
+          "tableFrom": "schedule_event_people",
+          "tableTo": "schedule_events",
+          "columnsFrom": [
+            "event_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "schedule_event_people_person_id_people_id_fk": {
+          "name": "schedule_event_people_person_id_people_id_fk",
+          "tableFrom": "schedule_event_people",
+          "tableTo": "people",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "schedule_event_people_event_id_person_id_pk": {
+          "columns": [
+            "event_id",
+            "person_id"
+          ],
+          "name": "schedule_event_people_event_id_person_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "schedule_event_people_role_len": {
+          "name": "schedule_event_people_role_len",
+          "value": "length(\"schedule_event_people\".\"role\") BETWEEN 1 AND 64"
+        }
+      }
+    },
+    "schedule_events": {
+      "name": "schedule_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "program_id": {
+          "name": "program_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "space_id": {
+          "name": "space_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "topic_id": {
+          "name": "topic_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'session'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'scheduled'"
+        },
+        "time_slot_id": {
+          "name": "time_slot_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "day_of_week": {
+          "name": "day_of_week",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "week_parity": {
+          "name": "week_parity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'all'"
+        },
+        "starts_at": {
+          "name": "starts_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ends_at": {
+          "name": "ends_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_bookable": {
+          "name": "is_bookable",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "max_attendees": {
+          "name": "max_attendees",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action_url": {
+          "name": "action_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action_label": {
+          "name": "action_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "schedule_events_space_recurring_idx": {
+          "name": "schedule_events_space_recurring_idx",
+          "columns": [
+            "space_id",
+            "day_of_week",
+            "week_parity"
+          ],
+          "isUnique": false
+        },
+        "schedule_events_space_time_idx": {
+          "name": "schedule_events_space_time_idx",
+          "columns": [
+            "space_id",
+            "starts_at",
+            "ends_at"
+          ],
+          "isUnique": false
+        },
+        "schedule_events_venue_time_idx": {
+          "name": "schedule_events_venue_time_idx",
+          "columns": [
+            "venue_id",
+            "starts_at"
+          ],
+          "isUnique": false
+        },
+        "schedule_events_program_idx": {
+          "name": "schedule_events_program_idx",
+          "columns": [
+            "program_id"
+          ],
+          "isUnique": false,
+          "where": "\"schedule_events\".\"program_id\" IS NOT NULL"
+        },
+        "schedule_events_venue_external_idx": {
+          "name": "schedule_events_venue_external_idx",
+          "columns": [
+            "venue_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"schedule_events\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "schedule_events_venue_id_venues_id_fk": {
+          "name": "schedule_events_venue_id_venues_id_fk",
+          "tableFrom": "schedule_events",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "schedule_events_program_id_programs_id_fk": {
+          "name": "schedule_events_program_id_programs_id_fk",
+          "tableFrom": "schedule_events",
+          "tableTo": "programs",
+          "columnsFrom": [
+            "program_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "schedule_events_space_id_spaces_id_fk": {
+          "name": "schedule_events_space_id_spaces_id_fk",
+          "tableFrom": "schedule_events",
+          "tableTo": "spaces",
+          "columnsFrom": [
+            "space_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "schedule_events_topic_id_topics_id_fk": {
+          "name": "schedule_events_topic_id_topics_id_fk",
+          "tableFrom": "schedule_events",
+          "tableTo": "topics",
+          "columnsFrom": [
+            "topic_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "schedule_events_time_slot_id_time_slots_id_fk": {
+          "name": "schedule_events_time_slot_id_time_slots_id_fk",
+          "tableFrom": "schedule_events",
+          "tableTo": "time_slots",
+          "columnsFrom": [
+            "time_slot_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "schedule_events_id_len": {
+          "name": "schedule_events_id_len",
+          "value": "length(\"schedule_events\".\"id\") = 26"
+        },
+        "schedule_events_title_len": {
+          "name": "schedule_events_title_len",
+          "value": "\"schedule_events\".\"title\" IS NULL OR length(\"schedule_events\".\"title\") <= 200"
+        },
+        "schedule_events_desc_len": {
+          "name": "schedule_events_desc_len",
+          "value": "\"schedule_events\".\"description\" IS NULL OR length(\"schedule_events\".\"description\") <= 2000"
+        },
+        "schedule_events_type_len": {
+          "name": "schedule_events_type_len",
+          "value": "length(\"schedule_events\".\"event_type\") BETWEEN 1 AND 64"
+        },
+        "schedule_events_status_enum": {
+          "name": "schedule_events_status_enum",
+          "value": "\"schedule_events\".\"status\" IN ('scheduled', 'live', 'cancelled', 'postponed')"
+        },
+        "schedule_events_day_enum": {
+          "name": "schedule_events_day_enum",
+          "value": "\"schedule_events\".\"day_of_week\" IS NULL OR \"schedule_events\".\"day_of_week\" IN ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')"
+        },
+        "schedule_events_parity_enum": {
+          "name": "schedule_events_parity_enum",
+          "value": "\"schedule_events\".\"week_parity\" IN ('all', 'odd', 'even')"
+        },
+        "schedule_events_starts_at_len": {
+          "name": "schedule_events_starts_at_len",
+          "value": "\"schedule_events\".\"starts_at\" IS NULL OR length(\"schedule_events\".\"starts_at\") BETWEEN 19 AND 35"
+        },
+        "schedule_events_ends_at_len": {
+          "name": "schedule_events_ends_at_len",
+          "value": "\"schedule_events\".\"ends_at\" IS NULL OR length(\"schedule_events\".\"ends_at\") BETWEEN 19 AND 35"
+        },
+        "schedule_events_note_len": {
+          "name": "schedule_events_note_len",
+          "value": "\"schedule_events\".\"note\" IS NULL OR length(\"schedule_events\".\"note\") <= 500"
+        },
+        "schedule_events_max_attendees": {
+          "name": "schedule_events_max_attendees",
+          "value": "\"schedule_events\".\"max_attendees\" IS NULL OR \"schedule_events\".\"max_attendees\" >= 0"
+        },
+        "schedule_events_time_mode": {
+          "name": "schedule_events_time_mode",
+          "value": "(\"schedule_events\".\"time_slot_id\" IS NOT NULL AND \"schedule_events\".\"day_of_week\" IS NOT NULL) OR (\"schedule_events\".\"starts_at\" IS NOT NULL AND \"schedule_events\".\"ends_at\" IS NOT NULL AND \"schedule_events\".\"starts_at\" < \"schedule_events\".\"ends_at\")"
+        },
+        "schedule_events_title_or_topic": {
+          "name": "schedule_events_title_or_topic",
+          "value": "\"schedule_events\".\"title\" IS NOT NULL OR \"schedule_events\".\"topic_id\" IS NOT NULL"
+        },
+        "schedule_events_action_url_len": {
+          "name": "schedule_events_action_url_len",
+          "value": "\"schedule_events\".\"action_url\" IS NULL OR length(\"schedule_events\".\"action_url\") <= 512"
+        },
+        "schedule_events_action_label_len": {
+          "name": "schedule_events_action_label_len",
+          "value": "\"schedule_events\".\"action_label\" IS NULL OR length(\"schedule_events\".\"action_label\") <= 80"
+        },
+        "schedule_events_metadata_valid": {
+          "name": "schedule_events_metadata_valid",
+          "value": "\"schedule_events\".\"metadata\" IS NULL OR json_valid(\"schedule_events\".\"metadata\")"
+        }
+      }
+    },
+    "time_slots": {
+      "name": "time_slots",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue_id": {
+          "name": "venue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slot_number": {
+          "name": "slot_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "start_time": {
+          "name": "start_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end_time": {
+          "name": "end_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sync_session_id": {
+          "name": "sync_session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "time_slots_venue_slot_active_idx": {
+          "name": "time_slots_venue_slot_active_idx",
+          "columns": [
+            "venue_id",
+            "slot_number"
+          ],
+          "isUnique": true,
+          "where": "\"time_slots\".\"is_deleted\" = 0"
+        },
+        "time_slots_venue_external_idx": {
+          "name": "time_slots_venue_external_idx",
+          "columns": [
+            "venue_id",
+            "external_id"
+          ],
+          "isUnique": true,
+          "where": "\"time_slots\".\"external_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "time_slots_venue_id_venues_id_fk": {
+          "name": "time_slots_venue_id_venues_id_fk",
+          "tableFrom": "time_slots",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "time_slots_id_len": {
+          "name": "time_slots_id_len",
+          "value": "length(\"time_slots\".\"id\") = 26"
+        },
+        "time_slots_number_range": {
+          "name": "time_slots_number_range",
+          "value": "\"time_slots\".\"slot_number\" BETWEEN 1 AND 24"
+        },
+        "time_slots_label_len": {
+          "name": "time_slots_label_len",
+          "value": "\"time_slots\".\"label\" IS NULL OR length(\"time_slots\".\"label\") <= 64"
+        },
+        "time_slots_start_len": {
+          "name": "time_slots_start_len",
+          "value": "length(\"time_slots\".\"start_time\") = 5"
+        },
+        "time_slots_end_len": {
+          "name": "time_slots_end_len",
+          "value": "length(\"time_slots\".\"end_time\") = 5"
+        },
+        "time_slots_order": {
+          "name": "time_slots_order",
+          "value": "\"time_slots\".\"start_time\" < \"time_slots\".\"end_time\""
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

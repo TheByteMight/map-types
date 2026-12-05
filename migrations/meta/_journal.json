@@ -5,8 +5,43 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1796395548123,
-      "tag": "0000_init",
+      "when": 1796479022610,
+      "tag": "0000_venues",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796479023373,
+      "tag": "0001_spatial",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796479024236,
+      "tag": "0002_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796479025091,
+      "tag": "0003_directory",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796479025982,
+      "tag": "0004_schedule",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796479026883,
+      "tag": "0005_i18n",
       "breakpoints": true
     }
   ]
